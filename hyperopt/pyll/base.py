@@ -340,22 +340,20 @@ class Apply:
             raise
 
         if extra_args_ok:
-            binding[args_param] == []
+            binding[args_param] = []
 
         if extra_kwargs_ok:
-            binding[kwargs_param] == {}
+            binding[kwargs_param] = {}
 
         if len(self.pos_args) > code.co_argcount and not extra_args_ok:
             raise TypeError("Argument count exceeds number of positional params")
 
         # -- bind positional arguments
-        for param_i, arg_i in zip(param_names, self.pos_args):
+        for param_i, arg_i in zip(pos_params, self.pos_args):
             binding[param_i] = arg_i
 
         if extra_args_ok:
-            # XXX: THIS IS NOT BEING TESTED AND IS OBVIOUSLY BROKEN
-            # TODO: 'args' does not even exist at this point
-            binding[args_param].extend(args[code.co_argcount :])
+            binding[args_param].extend(self.pos_args[code.co_argcount :])
 
         # -- bind keyword arguments
         for aname, aval in self.named_args:
