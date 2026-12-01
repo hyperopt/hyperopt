@@ -299,3 +299,26 @@ def test_clone_merge_no_merge_literals():
 def test_len():
     with pytest.raises(TypeError):
         len(scope.uniform(0, 1))
+
+
+def test_arg_binds_varargs_and_kwargs():
+    def _f(a, *args, **kwargs):
+        return a
+
+    def _g(a, *args):
+        return a
+
+    scope.define(_f)
+    scope.define(_g)
+    try:
+        arg = scope._f(1, 2, 3, b=4).arg
+        assert arg["a"].obj == 1
+        assert [x.obj for x in arg["args"]] == [2, 3]
+        assert arg["kwargs"]["b"].obj == 4
+
+        arg = scope._g(1).arg
+        assert arg["a"].obj == 1
+        assert arg["args"] == []
+    finally:
+        scope.undefine(_f)
+        scope.undefine(_g)
