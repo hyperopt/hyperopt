@@ -439,6 +439,13 @@ def test_trial_attachments():
         assert trials.count_by_state_unsynced(JOB_STATE_DONE) == max_evals
 
 
+def test_alloc():
+    with TempMongo():
+        mj = MongoJobs.alloc("foo", host="localhost", port=22334)
+        assert mj.config_name == "spec"
+        assert list(mj.jobs.find()) == []
+
+
 class FakeOptions:
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
