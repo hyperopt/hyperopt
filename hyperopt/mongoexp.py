@@ -378,13 +378,14 @@ class MongoJobs:
         ssh=False,
         user=None,
         pw=None,
+        config_name="spec",
     ):
         connection, tunnel = connection_with_tunnel(
             dbname, host, auth_dbname, port, ssh, user, pw
         )
         db = connection[dbname]
         gfs = gridfs.GridFS(db, collection=gfs_coll)
-        return cls(db, db[jobs_coll], gfs, connection, tunnel)
+        return cls(db, db[jobs_coll], gfs, connection, tunnel, config_name)
 
     @classmethod
     def new_from_connection_str(cls, conn_str, gfs_coll="fs", config_name="spec"):
