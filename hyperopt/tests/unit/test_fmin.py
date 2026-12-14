@@ -163,6 +163,25 @@ def test_fmin_return_argmin():
     assert best_args["x"] == 1
 
 
+@pytest.mark.parametrize(
+    "result", [{"status": STATUS_FAIL}, {"status": STATUS_OK, "loss": np.nan}]
+)
+def test_fmin_without_a_valid_loss(result):
+    trials = Trials()
+    search = dict(space=hp.choice("x", [42]), algo=rand.suggest, trials=trials)
+
+    best = fmin(lambda x: result, max_evals=1, return_argmin=False, **search)
+    assert len(trials) == 1
+    assert best is None
+
+    with pytest.raises(exceptions.AllTrialsFailed):
+        fmin(lambda x: result, max_evals=1, **search)
+
+    # Resuming the same search can now produce a best point.
+    best = fmin(lambda x: x, max_evals=2, return_argmin=False, **search)
+    assert best == 42
+
+
 class TestFmin(unittest.TestCase):
     class SomeError(Exception):
         # XXX also test domain.exceptions mechanism that actually catches this
