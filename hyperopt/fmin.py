@@ -460,7 +460,7 @@ def fmin(
     return_argmin : bool, default True
         If True, return the best hyperparameter assignment. If False, evaluate
         that assignment in the search space, or return None if no trial has
-        a valid loss.
+        a valid loss. In that case, log a warning if the trials are nonempty.
 
     points_to_evaluate : list, default None
         Only works if trials=None. If points_to_evaluate equals None then the
@@ -591,6 +591,7 @@ def fmin(
     try:
         best = trials.argmin
     except exceptions.AllTrialsFailed:
+        logger.warning("No trial produced a valid loss. Returning None.")
         return None
     return space_eval(space, best)
 

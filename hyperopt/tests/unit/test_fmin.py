@@ -1,3 +1,4 @@
+import logging
 import time
 import unittest
 from timeit import default_timer as timer
@@ -166,13 +167,19 @@ def test_fmin_return_argmin():
 @pytest.mark.parametrize(
     "result", [{"status": STATUS_FAIL}, {"status": STATUS_OK, "loss": np.nan}]
 )
-def test_fmin_without_a_valid_loss(result):
+def test_fmin_without_a_valid_loss(result, caplog):
     trials = Trials()
     search = dict(space=hp.choice("x", [42]), algo=rand.suggest, trials=trials)
+    message = "No trial produced a valid loss. Returning None."
+
+    assert fmin(lambda x: result, max_evals=0, return_argmin=False, **search) is None
+    assert message not in caplog.messages
 
     best = fmin(lambda x: result, max_evals=1, return_argmin=False, **search)
     assert len(trials) == 1
     assert best is None
+    assert ("hyperopt.fmin", logging.WARNING, message) in caplog.record_tuples
+    caplog.clear()
 
     with pytest.raises(exceptions.AllTrialsFailed):
         fmin(lambda x: result, max_evals=1, **search)
@@ -180,6 +187,7 @@ def test_fmin_without_a_valid_loss(result):
     # Resuming the same search can now produce a best point.
     best = fmin(lambda x: x, max_evals=2, return_argmin=False, **search)
     assert best == 42
+    assert message not in caplog.messages
 
 
 class TestFmin(unittest.TestCase):
