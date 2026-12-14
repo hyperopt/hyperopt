@@ -458,9 +458,9 @@ def fmin(
         object.
 
     return_argmin : bool, default True
-        If set to False, this function returns nothing, which can be useful
-        for example if it is expected that `len(trials)` may be zero after
-        fmin, and therefore `trials.argmin` would be undefined.
+        If True, return the best hyperparameter assignment. If False, evaluate
+        that assignment in the search space, or return None if no trial has
+        a valid loss. In that case, log a warning if the trials are nonempty.
 
     points_to_evaluate : list, default None
         Only works if trials=None. If points_to_evaluate equals None then the
@@ -492,11 +492,11 @@ def fmin(
     Returns
     -------
 
-    argmin : dictionary
-        If return_argmin is True returns `trials.argmin` which is a dictionary.  Otherwise
-        this function  returns the result of `hyperopt.space_eval(space, trails.argmin)` if there
-        were successfull trails. This object shares the same structure as the space passed.
-        If there were no successfull trails, it returns None.
+    argmin : dict, object or None
+        With return_argmin=True, return `trials.argmin`. Otherwise, return
+        `space_eval(space, trials.argmin)`, which has the same structure as
+        the search space, or None if no trial has status STATUS_OK and a
+        non-NaN loss.
     """
     if algo is None:
         algo = tpe.suggest
@@ -586,11 +586,14 @@ def fmin(
                 "There are no evaluation tasks, cannot return argmin of task losses."
             )
         return trials.argmin
-    if len(trials) > 0:
-        # Only if there are some successful trail runs, return the best point in
-        # the evaluation space
-        return space_eval(space, trials.argmin)
-    return None
+    if len(trials) == 0:
+        return None
+    try:
+        best = trials.argmin
+    except exceptions.AllTrialsFailed:
+        logger.warning("No trial produced a valid loss. Returning None.")
+        return None
+    return space_eval(space, best)
 
 
 def space_eval(space, hp_assignment):
