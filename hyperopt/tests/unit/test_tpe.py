@@ -395,6 +395,18 @@ class TestLGMM1Math(unittest.TestCase):
     def test_bounded(self):
         self.work(low=2, high=4)
 
+    def test_bounded_lpdf_integrates_to_one(self):
+        # The truncated density must be renormalized by the probability
+        # mass inside [exp(low), exp(high)], like GMM1_lpdf is.
+        self.worked = True
+        kwargs = dict(self.LGMM1_kwargs, low=2, high=4)
+        x = np.linspace(np.exp(2), np.exp(4), 20001)
+        pdf = np.exp(LGMM1_lpdf(x, **kwargs))
+        # Manual trapezoid sum: np.trapezoid needs NumPy >= 2.0, while
+        # pyproject.toml allows numpy>=1.17.
+        integral = np.sum((pdf[1:] + pdf[:-1]) * 0.5 * np.diff(x))
+        assert integral == pytest.approx(1.0, abs=1e-3)
+
 
 class TestQLGMM1Math(unittest.TestCase):
     def setUp(self):
