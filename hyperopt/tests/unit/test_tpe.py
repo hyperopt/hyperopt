@@ -402,7 +402,10 @@ class TestLGMM1Math(unittest.TestCase):
         kwargs = dict(self.LGMM1_kwargs, low=2, high=4)
         x = np.linspace(np.exp(2), np.exp(4), 20001)
         pdf = np.exp(LGMM1_lpdf(x, **kwargs))
-        assert np.trapezoid(pdf, x) == pytest.approx(1.0, abs=1e-3)
+        # Manual trapezoid sum: np.trapezoid needs NumPy >= 2.0, while
+        # pyproject.toml allows numpy>=1.17.
+        integral = np.sum((pdf[1:] + pdf[:-1]) * 0.5 * np.diff(x))
+        assert integral == pytest.approx(1.0, abs=1e-3)
 
 
 class TestQLGMM1Math(unittest.TestCase):
