@@ -118,8 +118,10 @@ def get_obj(f, argfile=None, argstr=None, args=(), kwargs=None):
 def pmin_sampled(mean, var, n_samples=1000, rng=None):
     """Probability that each Gaussian-dist R.V. is less than the others
 
-    :param vscores: mean vector
+    :param mean: mean vector
     :param var: variance vector
+    :param n_samples: number of draws per variable (default 1000)
+    :param rng: random number generator. If omitted, a generator with a fixed seed is used.
 
     This function works by sampling n_samples from every (gaussian) mean distribution,
     and counting up the number of times each element's sample is the best.
