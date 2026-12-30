@@ -44,3 +44,12 @@ def test_loguniform_respects_distribution_random_state():
         np.testing.assert_array_equal(
             dist.rvs(size=size), np.exp(reference.uniform(-1.0, 2.0, size))
         )
+
+
+def test_loguniform_direct_rvs_defaults_to_distribution_random_state():
+    dist = loguniform_gen(-1.0, 2.0)
+    dist.random_state = np.random.default_rng(23)
+    reference = np.random.default_rng(23)
+    np.testing.assert_array_equal(
+        dist._rvs(size=2), np.exp(reference.uniform(-1.0, 2.0, 2))
+    )

@@ -19,6 +19,8 @@ class loguniform_gen(rv_continuous):
         self._high = high
 
     def _rvs(self, *args, size=None, random_state=None):
+        if random_state is None:
+            random_state = self.random_state
         rval = np.exp(random_state.uniform(self._low, self._high, size))
         return rval
 
