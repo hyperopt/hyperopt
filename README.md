@@ -5,7 +5,7 @@
 <img src="https://i.postimg.cc/TPmffWrp/hyperopt-new.png" />
 </p>
 
-[![build](https://github.com/hyperopt/hyperopt/actions/workflows/build.yml/badge.svg)](https://github.com/hyperopt/hyperopt/actions/workflows/build.yml)
+[![build](https://github.com/hyperopt/hyperopt/actions/workflows/test.yml/badge.svg)](https://github.com/hyperopt/hyperopt/actions/workflows/test.yml)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/hyperopt/hyperopt/master.svg)](https://results.pre-commit.ci/latest/github/hyperopt/hyperopt/master)
 [![PyPI version](https://badge.fury.io/py/hyperopt.svg)](https://badge.fury.io/py/hyperopt)
 [![Anaconda-Server Badge](https://anaconda.org/conda-forge/hyperopt/badges/version.svg)](https://anaconda.org/conda-forge/hyperopt)
